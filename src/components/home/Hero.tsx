@@ -1,25 +1,14 @@
 import React from 'react';
-import { motion, type Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { profileLinks } from '@/data/profile';
-import { Github, Linkedin, Mail, ArrowRight, Download } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { FlaskConical, Github, Linkedin, Mail, ArrowRight, Download } from 'lucide-react';
 import HeroCanvas from '@/components/three/HeroCanvas';
 import MinecraftSky from '@/components/three/MinecraftSky';
 import Typewriter from '@/components/ui/Typewriter';
 import Magnetic from '@/components/ui/Magnetic';
 import { playPop } from '@/lib/sounds';
-
-const container: Variants = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
-  },
-};
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
-};
 
 const Hero: React.FC = () => {
   return (
@@ -41,20 +30,17 @@ const Hero: React.FC = () => {
 
       <HeroCanvas />
 
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
+      {/* No entrance animation: the text must be readable on the very first paint. */}
+      <div
         className="relative z-10 max-w-4xl mx-auto text-center space-y-8"
       >
         <div className="space-y-5">
-          <motion.h1
-            variants={item}
+          <h1
             className="font-title text-5xl font-bold text-foreground sm:bg-gradient-to-r sm:from-foreground sm:via-accent sm:to-foreground sm:bg-[length:200%_auto] sm:bg-clip-text sm:text-transparent sm:animate-aurora md:text-7xl"
           >
             Aaryan Kapoor
-          </motion.h1>
-          <motion.p variants={item} className="text-xl md:text-2xl font-medium text-muted-foreground">
+          </h1>
+          <p className="text-xl md:text-2xl font-medium text-muted-foreground">
             <Typewriter
               words={[
                 'CS Student at UNB',
@@ -63,16 +49,15 @@ const Hero: React.FC = () => {
               ]}
               className="text-foreground"
             />
-          </motion.p>
-          <motion.p
-            variants={item}
+          </p>
+          <p
             className="text-lg md:text-xl text-foreground/70 max-w-2xl mx-auto leading-relaxed"
           >
             I build full-stack and backend software in TypeScript, Java and Python, and lead a research study on AI agents and small local language models.
-          </motion.p>
+          </p>
         </div>
 
-        <motion.div variants={item} className="mx-auto flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
+        <div className="mx-auto flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
           <Magnetic className="w-full sm:w-auto">
             <Button
               size="lg"
@@ -84,6 +69,14 @@ const Hero: React.FC = () => {
             >
               View Projects
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Button>
+          </Magnetic>
+          <Magnetic className="w-full sm:w-auto">
+            <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
+              <Link to="/research" onClick={() => playPop()}>
+                <FlaskConical className="mr-2 h-4 w-4" />
+                Read My Research
+              </Link>
             </Button>
           </Magnetic>
           <Magnetic className="w-full sm:w-auto">
@@ -107,9 +100,9 @@ const Hero: React.FC = () => {
               </a>
             </Button>
           </Magnetic>
-        </motion.div>
+        </div>
 
-        <motion.div variants={item} className="flex items-center justify-center gap-3 pt-2">
+        <div className="flex items-center justify-center gap-3 pt-2">
           <Button variant="outline" size="icon" asChild>
             <a href={profileLinks.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
               <Github className="h-5 w-5" />
@@ -125,8 +118,8 @@ const Hero: React.FC = () => {
               <Mail className="h-5 w-5" />
             </a>
           </Button>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </section>
   );
 };

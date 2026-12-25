@@ -51,10 +51,6 @@ export default {
           from: { transform: "translateX(-50%)" },
           to: { transform: "translateX(0)" },
         },
-        "float-slow": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
         aurora: {
           "0%, 100%": { backgroundPosition: "0% 50%" },
           "50%": { backgroundPosition: "100% 50%" },
@@ -63,7 +59,6 @@ export default {
       animation: {
         marquee: "marquee var(--marquee-duration, 30s) linear infinite",
         "marquee-reverse": "marquee-reverse var(--marquee-duration, 30s) linear infinite",
-        "float-slow": "float-slow 4s ease-in-out infinite",
         aurora: "aurora 12s ease infinite",
       },
     },

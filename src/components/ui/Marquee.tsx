@@ -46,7 +46,7 @@ export default function Marquee({ items, reverse = false, duration = 32, classNa
           ) : (
             <span
               key={`${item.label}-${i}`}
-              className="whitespace-nowrap rounded-md border border-border/70 bg-card/70 px-4 py-2 text-sm font-medium text-muted-foreground backdrop-blur transition-colors hover:border-accent/60 hover:text-foreground"
+              className="whitespace-nowrap rounded-md border border-border/70 bg-card/70 px-4 py-2 text-sm font-medium text-muted-foreground"
             >
               {item.label}
             </span>

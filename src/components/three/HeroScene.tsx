@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
+import CompileFirst from './CompileFirst';
 import MinecraftBlock, { type BlockKind } from './MinecraftBlock';
 import Ferris from './Ferris';
 import BeeTree from './BeeTree';
@@ -52,8 +53,15 @@ const DIG_SOUND: Record<string, DigMaterial> = {
  * manually. A hit stamps `userData.kickAt` (the block/Ferris animates itself)
  * and plays the matching Minecraft-style sound.
  */
-function ClickInteractions() {
+function ClickInteractions({ active }: { active: boolean }) {
   const { camera, scene, clock, gl } = useThree();
+
+  // Pausing the loop resets the clock, so end any click animation cut short by it.
+  useEffect(() => {
+    scene.traverse((o) => {
+      if (o.userData.kickAt !== undefined) o.userData.kickAt = -1000;
+    });
+  }, [active, scene]);
 
   useEffect(() => {
     const raycaster = new THREE.Raycaster();
@@ -100,10 +108,13 @@ function ParallaxGroup({ children }: { children: React.ReactNode }) {
   return <group ref={group}>{children}</group>;
 }
 
-export default function HeroScene() {
+export default function HeroScene({ active }: { active: boolean }) {
+  const [compiled, setCompiled] = useState(false);
+
   return (
     <Canvas
-      dpr={[1, 1.8]}
+      frameloop={!compiled ? 'never' : active ? 'always' : 'demand'}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 0, 8], fov: 45 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
     >
@@ -114,7 +125,7 @@ export default function HeroScene() {
         {/* Warm halo around the glowstone block. */}
         <pointLight position={[-1.6, 3.4, -5]} intensity={6} distance={7} color="#ffb84d" />
 
-        <ClickInteractions />
+        <ClickInteractions active={active} />
 
         <ParallaxGroup>
           {BLOCKS.map((b, i) => (
@@ -150,6 +161,8 @@ export default function HeroScene() {
           <Sparkles count={40} scale={[14, 8, 6]} size={2} speed={0.3} opacity={0.7} color="#cfe3ff" />
           <Sparkles count={12} scale={[3, 2, 2]} position={[-1.6, 3.4, -6]} size={3} speed={0.4} opacity={0.8} color="#ffd27f" />
         </ParallaxGroup>
+
+        <CompileFirst onCompiled={() => setCompiled(true)} />
       </Suspense>
     </Canvas>
   );

@@ -15,15 +15,16 @@ Aaryan Kapoor's personal portfolio website, built to showcase AI-focused full-st
 
 ## Interactive Highlights
 
-- **3D hero** — floating Minecraft-style voxel blocks (grass, dirt, stone, diamond ore) with procedural, asset-free pixel textures and cursor parallax.
-- **Battle Bus Drop stage** (`#play`) — a drag-to-orbit Fortnite scene hand-built from primitives: the Battle Bus (balloon + bus + spinning turbine), a loot llama, a pickaxe, V-Bucks, clouds, and a glowing storm circle.
-- **Interactive About block** — a hovering 3D diamond-ore block.
-- **Typewriter headline**, magnetic buttons, 3D-tilt + spotlight project cards, and an infinite skills marquee.
-- **Animated project filters**, scroll progress bar, count-up stats, and a drifting aurora backdrop.
-- **Minecraft block-build intro splash** on first visit.
-- **Easter egg** — type the Konami code (↑↑↓↓←→←→ B A) for a block rain.
+- **3D hero**: floating Minecraft-style blocks with procedural pixel textures (desktop only).
+- **Midas** in the About section, and the **Battle Bus** stage (`#play`).
+- **Easter egg**: type the Konami code (↑↑↓↓←→←→ B A) for a block rain.
 
-All 3D scenes are code-split and lazy-mounted (Three.js ships in its own vendor chunk), and every motion effect respects `prefers-reduced-motion`. Scenes use plain lighting — no CDN-hosted HDRI — so they render offline. The `scripts/*.mjs` Playwright helpers capture light/dark screenshots of the 3D sections for visual checks.
+## Keeping It Fast
+
+- Three.js is in its own chunk and loads after the page has painted. Check that `dist/index.html` never preloads `three-vendor`.
+- Scenes compile their shaders in the background (`CompileFirst.tsx`) and only animate while on screen.
+- Midas loads when the browser is idle. A still image stands in until he is ready.
+- Models are compressed with glTF Transform (meshopt geometry, 1024px WebP textures). Do the same for any new model.
 
 ## Local Development
 
@@ -78,7 +79,7 @@ npm run build
 - `src/pages/Index.tsx` composes the homepage.
 - `src/components/home/` contains portfolio sections.
 - `src/components/layout/` contains page-level layout and navigation.
-- `src/components/ui/` contains shared shadcn/Radix UI primitives and custom effects (cursor, marquee, typewriter, etc.).
+- `src/components/ui/` contains shared shadcn/Radix UI primitives and custom effects (marquee, typewriter, etc.).
 - `src/components/three/` contains all React Three Fiber scenes and the procedural voxel textures.
 - `src/data/projects.ts` contains the project card data, categories, and links.
 - `src/test/` contains Vitest setup and render coverage.

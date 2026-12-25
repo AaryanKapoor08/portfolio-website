@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { toast } from 'sonner';
 
 const SEQUENCE = [
   'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
@@ -45,7 +44,6 @@ export default function KonamiRain() {
       progress = key === SEQUENCE[progress] ? progress + 1 : key === SEQUENCE[0] ? 1 : 0;
       if (progress === SEQUENCE.length) {
         progress = 0;
-        toast('Creeper? Aw man.', { description: 'You found the secret block rain.' });
         setBlocks(spawnBlocks(60));
         window.setTimeout(() => setBlocks([]), 5000);
       }
@@ -56,6 +54,11 @@ export default function KonamiRain() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[100] overflow-hidden">
+      {blocks.length > 0 && (
+        <p role="status" className="absolute inset-x-0 bottom-8 mx-auto w-fit bg-black/80 px-4 py-2 text-sm text-white">
+          Creeper? Aw man. You found the secret block rain.
+        </p>
+      )}
       <AnimatePresence>
         {blocks.map((b) => (
           <motion.div

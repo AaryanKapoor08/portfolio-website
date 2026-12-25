@@ -1,6 +1,9 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import Section from '@/components/ui/Section';
-import { useNearViewport } from '@/lib/useNearViewport';
+import SceneBoundary from '@/components/three/SceneBoundary';
+import { useInViewport } from '@/lib/useInViewport';
+import { whenIdle } from '@/lib/whenIdle';
+import midasPoster from '@/assets/midas-poster.webp';
 
 const MidasScene = lazy(() => import('@/components/three/MidasScene'));
 
@@ -16,8 +19,8 @@ const WordReveal = ({ text, start, baseIndex }: { text: string; start: boolean; 
     {text.split(' ').map((word, i) => (
       <span
         key={i}
-        style={{ transitionDelay: `${(baseIndex + i) * 55}ms` }}
-        className={`inline-block transition-all duration-500 ease-out ${
+        style={{ transitionDelay: `${(baseIndex + i) * 10}ms` }}
+        className={`inline-block transition-all duration-300 ease-out ${
           start ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
         }`}
       >
@@ -31,40 +34,40 @@ export default function About() {
   const caseRef = useRef<HTMLDivElement>(null);
   const [play, setPlay] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  // Mount the WebGL stage (and fetch the model) only once the section is near,
-  // so the hero and projects never compete with a second render loop.
-  const near = useNearViewport(caseRef, '1500px');
+  const [mounted, setMounted] = useState(false);
+  const [ready, setReady] = useState(false);
+  const active = useInViewport(caseRef, '100px');
 
-  // Fire the shoot once, 1s after the showcase is actually on screen. The
-  // delay keeps Midas idle until the user has clearly arrived.
+  // Load Midas as soon as the page is idle, long before anyone scrolls here.
+  // He draws one frame (which uploads his textures and compiles his shaders)
+  // and then stays paused, so he is ready to move the moment he is reached.
+  useEffect(() => whenIdle(() => setMounted(true), 700), []);
+
+  // Fire the shoot once, as soon as he is on screen.
   // Deliberately NOT gated on prefers-reduced-motion: Windows reports
   // "reduce" whenever the OS "Animation effects" toggle is off (a common,
   // often unintentional state), which silently disabled the showcase — and
   // the shot is this section's core content, not decoration.
   useEffect(() => {
     if (!caseRef.current) return;
-    let timer: number;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           io.disconnect();
-          timer = window.setTimeout(() => setPlay(true), 1000);
+          setPlay(true);
         }
       },
-      { threshold: 0.5 },
+      { threshold: 0.3 },
     );
     io.observe(caseRef.current);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(timer);
-    };
+    return () => io.disconnect();
   }, []);
 
   // Safety net: if WebGL never loads (old phone, blocked GPU), the shot never
   // fires — still reveal the copy shortly after the stage comes into view.
   useEffect(() => {
     if (!play) return;
-    const t = window.setTimeout(() => setRevealed(true), 3500);
+    const t = window.setTimeout(() => setRevealed(true), 1000);
     return () => window.clearTimeout(t);
   }, [play]);
 
@@ -82,10 +85,17 @@ export default function About() {
         </h2>
         <div ref={caseRef} className="touch-scroll-y group relative aspect-[4/5.6] cursor-grab active:cursor-grabbing md:col-start-2 md:row-span-2 md:row-start-1">
           <div className="absolute inset-0">
-            {near && (
-              <Suspense fallback={null}>
-                <MidasScene play={play} onShot={() => setRevealed(true)} />
-              </Suspense>
+            {/* A still of the first frame, shown until the 3D scene takes over. */}
+            {!ready && <img src={midasPoster} alt="" className="absolute inset-0 h-full w-full" />}
+            {(mounted || active) && (
+              <SceneBoundary>
+                <MidasScene
+                  active={active}
+                  play={play}
+                  onShot={() => setRevealed(true)}
+                  onReady={() => setReady(true)}
+                />
+              </SceneBoundary>
             )}
           </div>
           <span className="pointer-events-none absolute right-6 -top-6 text-right text-[11px] font-medium uppercase tracking-[0.15em] text-black/70 dark:text-white/70">

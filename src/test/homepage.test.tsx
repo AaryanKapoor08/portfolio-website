@@ -69,18 +69,6 @@ describe("portfolio homepage", () => {
     ]);
   });
 
-  it("labels unfinished features as in progress, and only those", () => {
-    renderAt("/", <Index />);
-
-    const planned = projects.flatMap((project) => project.planned ?? []);
-    const unfinished = planned.filter((feature) => feature.status === "in-progress");
-    expect(screen.queryAllByText("In progress")).toHaveLength(unfinished.length);
-    for (const feature of planned) {
-      const text = feature.status === "done" ? feature.doneText : feature.inProgressText;
-      expect(screen.getByText(text)).toBeInTheDocument();
-    }
-  });
-
   it("offers the resume download and links to the research page", () => {
     renderAt("/", <Index />);
 
@@ -88,7 +76,9 @@ describe("portfolio homepage", () => {
       expect(link).toHaveAttribute("href", profileLinks.resume);
       expect(link).toHaveAttribute("download");
     }
-    expect(screen.getAllByRole("link", { name: /^research$/i })[0]).toHaveAttribute("href", "/research");
+    for (const name of [/^research$/i, /read my research/i, /read the research/i]) {
+      expect(screen.getAllByRole("link", { name })[0]).toHaveAttribute("href", "/research");
+    }
   });
 });
 

@@ -1,5 +1,3 @@
-import { plannedFeatures, type PlannedFeature } from './inProgress';
-
 export type ProjectCategory = 'Main Projects' | 'Hackathons & Team';
 
 export interface Project {
@@ -12,8 +10,6 @@ export interface Project {
   category: ProjectCategory;
   techStack: string[];
   highlights: string[];
-  /** Status and wording live in ./inProgress.ts. */
-  planned?: PlannedFeature[];
   demoUrl?: string;
   githubUrl?: string;
 }
@@ -73,7 +69,6 @@ export const projects: Project[] = [
       'Opens apps, clicks, types and browses from plain speech',
       'Asks for a spoken yes before any action that saves, closes, or submits something',
     ],
-    planned: [plannedFeatures.whisLocalModel],
     githubUrl: 'https://github.com/AaryanKapoor08/whis',
   },
   {
@@ -86,8 +81,8 @@ export const projects: Project[] = [
     highlights: [
       'Follows Claude Code, Codex and custom agent loops in one place',
       'Stops a run that goes over budget, repeats the same action, keeps failing, or makes no progress',
+      'Has a TypeScript SDK, so custom agent loops can report to loopd and follow its stop decisions',
     ],
-    planned: [plannedFeatures.loopdNpmPackage, plannedFeatures.loopdSdk],
     githubUrl: 'https://github.com/AaryanKapoor08/loopd',
   },
   {

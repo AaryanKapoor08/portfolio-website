@@ -2,16 +2,16 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, useAnimations } from '@react-three/drei';
 import * as THREE from 'three';
+import midasUrl from '@/assets/models/midas.glb?url';
 
-const MIDAS = '/models/midas.glb';
-useGLTF.preload(MIDAS);
+useGLTF.preload(midasUrl, false);
 
 // Shoot timeline (seconds from trigger). The arm blends additively on top of
 // the idle, fires at SHOOT_AT, then lowers back to idle.
-const RAISE_END = 2.2;
-const SHOOT_AT = 2.4;
-const LOWER_START = 2.9;
-const LOWER_END = 3.7;
+const RAISE_END = 0.4;
+const SHOOT_AT = 0.45;
+const LOWER_START = 0.9;
+const LOWER_END = 1.5;
 
 // Aim-pose euler offsets (radians) added to the left arm bones — this is the
 // visual tuning knob, bone local axes aren't predictable from the rig. Tune
@@ -44,20 +44,21 @@ interface MidasLoadoutProps {
   play?: boolean;
   /** Fired once at the shoot frame (muzzle flash) — drives the text reveal. */
   onShot?: () => void;
+  /** Fired once when the first frame has been drawn. */
+  onReady?: () => void;
 }
 
 /**
  * Midas (rigged) standing in his idle pose, holding his default gold pistol.
  * Centred and height-normalized so he drops cleanly into the showcase stage.
  */
-export default function MidasLoadout({ targetSize = 3.4, play = false, onShot }: MidasLoadoutProps) {
-  const { scene, animations } = useGLTF(MIDAS);
+export default function MidasLoadout({ targetSize = 3.4, play = false, onShot, onReady }: MidasLoadoutProps) {
+  const { scene, animations } = useGLTF(midasUrl, false);
   const gl = useThree((s) => s.gl);
   const root = useRef<THREE.Group>(null);
   const { actions } = useAnimations(animations, root);
 
-  // Idle action, bones and muzzle flash resolved once the rig is in the graph.
-  const idle = useRef<THREE.AnimationAction | null>(null);
+  // Bones and muzzle flash resolved once the rig is in the graph.
   const upperarmL = useRef<THREE.Object3D | null>(null);
   const lowerarmL = useRef<THREE.Object3D | null>(null);
   const flash = useRef<THREE.PointLight | null>(null);
@@ -66,14 +67,15 @@ export default function MidasLoadout({ targetSize = 3.4, play = false, onShot }:
   const lowerBaseQ = useRef(new THREE.Quaternion());
 
   // Sequence clock state.
-  const start = useRef<number | null>(null);
+  const elapsed = useRef<number | null>(null);
+  const ready = useRef(false);
   const fired = useRef(false);
 
   // Enable shadows and keep the high-res textures crisp: GLB textures import
   // with anisotropy = 1, which makes detailed maps look blurry/pixelated at
-  // grazing angles. Crank every map to the GPU's max anisotropy.
+  // grazing angles. Raise it on every map.
   useEffect(() => {
-    const maxAniso = gl.capabilities.getMaxAnisotropy();
+    const maxAniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -109,9 +111,8 @@ export default function MidasLoadout({ targetSize = 3.4, play = false, onShot }:
   useEffect(() => {
     const action = Object.values(actions)[0];
     if (!action) return;
-    idle.current = action;
-    action.reset().fadeIn(0.4).play();
-    return () => void action.fadeOut(0.2);
+    action.reset().play();
+    return () => void action.stop();
   }, [actions]);
 
   // Centre the whole rig at the origin and normalize its height.
@@ -124,19 +125,23 @@ export default function MidasLoadout({ targetSize = 3.4, play = false, onShot }:
 
   // Registered after useAnimations' mixer frame, so these bone offsets layer on
   // top of the idle pose for this frame rather than being overwritten.
-  useFrame((state) => {
+  useFrame((_, delta) => {
+    if (!ready.current) {
+      ready.current = true;
+      // Next frame: this one is drawn after the useFrame callbacks.
+      requestAnimationFrame(() => onReady?.());
+    }
     if (!play) return;
-    if (start.current === null) {
-      // Wait for the idle fade-in so the captured base is the true idle pose
-      // (matters when `play` arrives before the model finished loading).
-      if (idle.current && idle.current.getEffectiveWeight() < 1) return;
+    if (elapsed.current === null) {
       // Freeze the clean idle pose now (mixer has posed it for this frame),
       // so the raise always slerps from a fixed base and can't accumulate.
-      start.current = state.clock.elapsedTime;
+      elapsed.current = 0;
       if (upperarmL.current) upperBaseQ.current.copy(upperarmL.current.quaternion);
       if (lowerarmL.current) lowerBaseQ.current.copy(lowerarmL.current.quaternion);
     }
-    const t = state.clock.elapsedTime - start.current;
+    // Clamped so a slow frame can't skip the shot.
+    elapsed.current += Math.min(delta, 0.05);
+    const t = elapsed.current;
     if (t >= LOWER_END) return;
 
     const blend =

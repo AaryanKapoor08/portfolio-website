@@ -17,7 +17,7 @@ interface GltfModelProps {
  * predictable regardless of how the artist exported scale or pivot.
  */
 export default function GltfModel({ url, targetSize = 4, bob = false }: GltfModelProps) {
-  const { scene } = useGLTF(url);
+  const { scene } = useGLTF(url, false);
   const ref = useRef<THREE.Group>(null);
 
   const model = useMemo(() => {

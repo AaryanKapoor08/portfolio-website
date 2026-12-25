@@ -15,7 +15,6 @@ import Reveal from '@/components/ui/Reveal';
 import ScrollToTop from '@/components/ui/ScrollToTop';
 import ScrollProgress from '@/components/ui/ScrollProgress';
 import KonamiRain from '@/components/ui/KonamiRain';
-import IntroSplash from '@/components/ui/IntroSplash';
 
 const Index = () => {
   // Arriving from another page via "/#section": scroll there once it's mounted.
@@ -30,7 +29,6 @@ const Index = () => {
 
   return (
     <Layout>
-      <IntroSplash />
       <ScrollProgress />
       <KonamiRain />
       <Navbar />
