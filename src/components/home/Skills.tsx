@@ -11,60 +11,42 @@ const dev = (name: string, variant = 'original') =>
 
 const LOGOS: Record<string, string> = {
   Python: dev('python'),
-  JavaScript: dev('javascript'),
   TypeScript: dev('typescript'),
+  JavaScript: dev('javascript'),
   Java: dev('java'),
-  Rust: dev('rust'),
   C: dev('c'),
-  'React.js': dev('react'),
+  React: dev('react'),
   'Next.js': dev('nextjs'),
   'Node.js': dev('nodejs'),
   'Express.js': dev('express'),
-  FastAPI: dev('fastapi'),
   'Spring Boot': dev('spring'),
-  gRPC: dev('grpc'),
-  HTML: dev('html5'),
-  CSS: dev('css3'),
+  FastAPI: dev('fastapi'),
   'Tailwind CSS': dev('tailwindcss'),
-  Supabase: dev('supabase'),
   PostgreSQL: dev('postgresql'),
-  MongoDB: dev('mongodb'),
   SQLite: dev('sqlite'),
   Neo4j: dev('neo4j'),
   Kafka: dev('apachekafka'),
+  Docker: dev('docker'),
   Git: dev('git'),
   'GitHub Actions': dev('githubactions'),
-  Docker: dev('docker'),
-  Kubernetes: dev('kubernetes'),
-  pytest: dev('pytest'),
-  Vitest: dev('vitest'),
-  Vite: dev('vitejs'),
-  Vercel: dev('vercel'),
-  'Chrome Extensions': dev('chrome'),
-  Solidity: dev('solidity'),
-  Hardhat: dev('hardhat'),
 };
 
 const skillGroups: { category: string; skills: string[] }[] = [
   {
-    category: 'Programming',
-    skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'Rust', 'C', 'SQL'],
+    category: 'Languages',
+    skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'SQL', 'C'],
   },
   {
-    category: 'Frontend & Backend',
-    skills: ['React.js', 'Next.js', 'Node.js', 'Express.js', 'FastAPI', 'Spring Boot', 'axum', 'HTML', 'CSS', 'Tailwind CSS', 'REST APIs', 'gRPC'],
+    category: 'Frameworks',
+    skills: ['React', 'Next.js', 'Node.js', 'Express.js', 'Spring Boot', 'FastAPI', 'Tailwind CSS'],
   },
   {
-    category: 'AI & Agents',
-    skills: ['LangChain', 'LangGraph', 'LangSmith', 'DSPy', 'Spring AI', 'MCP', 'RAG', 'BM25', 'LLM APIs', 'Ollama', 'Prompt engineering', 'Provider orchestration'],
+    category: 'Data & Tools',
+    skills: ['PostgreSQL', 'SQLite', 'Neo4j', 'Kafka', 'Docker', 'Git', 'GitHub Actions', 'REST APIs'],
   },
   {
-    category: 'Databases & Tools',
-    skills: ['PostgreSQL', 'SQLite', 'MongoDB', 'Supabase', 'Neo4j', 'Kafka', 'Docker', 'Kubernetes', 'Git', 'GitHub Actions'],
-  },
-  {
-    category: 'Testing & Platforms',
-    skills: ['pytest', 'Vitest', 'Vite', 'Vercel', 'Chrome Extensions', 'Solidity', 'Hardhat', 'ethers.js'],
+    category: 'AI',
+    skills: ['LLM evaluation', 'Multi-agent systems', 'LLM APIs (Claude, Gemini)', 'Model Context Protocol (MCP)', 'RAG', 'llama.cpp'],
   },
 ];
 
@@ -98,11 +80,11 @@ const Skills: React.FC = () => {
           Technical Skills
         </h2>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Tools I use across AI developer tooling, retrieval systems, and full-stack product work.
+          Languages and tools I use for full-stack, backend and AI work.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
         {skillGroups.map((group) => (
           <Card key={group.category} className="bg-card/80">
             <CardHeader>

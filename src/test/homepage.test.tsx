@@ -17,7 +17,7 @@ describe("portfolio homepage", () => {
 
     expect(screen.getByRole("heading", { name: /aaryan kapoor/i })).toBeInTheDocument();
     expect(screen.getByText(/cs student at unb/i)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /featured projects/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^projects$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /about me/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /technical skills/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /experience/i })).toBeInTheDocument();
@@ -58,6 +58,29 @@ describe("portfolio homepage", () => {
     );
   });
 
+  it("lists the awards in resume order", () => {
+    renderAt("/", <Index />);
+
+    const issuers = screen.getAllByText(/^(Anthropic Halifax|Google Developer Groups|SnapTrade) Hackathon$/);
+    expect(issuers.map((el) => el.textContent)).toEqual([
+      "Anthropic Halifax Hackathon",
+      "Google Developer Groups Hackathon",
+      "SnapTrade Hackathon",
+    ]);
+  });
+
+  it("labels unfinished features as in progress, and only those", () => {
+    renderAt("/", <Index />);
+
+    const planned = projects.flatMap((project) => project.planned ?? []);
+    const unfinished = planned.filter((feature) => feature.status === "in-progress");
+    expect(screen.queryAllByText("In progress")).toHaveLength(unfinished.length);
+    for (const feature of planned) {
+      const text = feature.status === "done" ? feature.doneText : feature.inProgressText;
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+  });
+
   it("offers the resume download and links to the research page", () => {
     renderAt("/", <Index />);
 
@@ -77,13 +100,13 @@ describe("research page", () => {
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
       "Overview",
-      "Five setups, one pipeline",
+      "Three setups, one pipeline",
       "Task suite",
       "How a program is judged",
       "Testing",
       "Fairness",
       "Determinism",
-      "Audit",
+      "Safeguards",
       "Analysis",
       "Tech stack",
       "Progress",

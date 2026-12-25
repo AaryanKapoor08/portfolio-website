@@ -34,17 +34,17 @@ const SECTIONS = [
   { id: 'testing', label: 'Testing' },
   { id: 'fairness', label: 'Fairness' },
   { id: 'determinism', label: 'Determinism' },
-  { id: 'audit', label: 'Audit' },
+  { id: 'safeguards', label: 'Safeguards' },
   { id: 'analysis', label: 'Analysis' },
   { id: 'stack', label: 'Tech Stack' },
   { id: 'progress', label: 'Progress' },
 ];
 
 const HOTBAR = [
-  { value: '46', label: 'hand-built tasks' },
-  { value: '5', label: 'setups compared' },
-  { value: '59K', label: 'lines of Python' },
-  { value: '900+', label: 'tests' },
+  { value: '52', label: 'tasks' },
+  { value: '3', label: 'setups compared' },
+  { value: '2', label: 'local models' },
+  { value: '1,500+', label: 'automated tests' },
   { value: '4', label: 'attempts per run' },
   { value: '0', label: 'LLM judges' },
 ];
@@ -53,40 +53,28 @@ const WHY_LOCAL = [
   { icon: Lock, title: 'Private', text: 'Hardware teams often cannot send proprietary designs and firmware to a cloud API.' },
   { icon: WifiOff, title: 'Offline', text: 'The model runs on the team’s own machine, with no network dependency.' },
   { icon: Wallet, title: 'Cheap', text: 'Once the GPU is there, each call costs almost nothing.' },
-  { icon: RefreshCw, title: 'Reproducible', text: 'Pinned weights and seeded sampling give byte-identical outputs.' },
+  { icon: RefreshCw, title: 'Reproducible', text: 'The exact model file and random seed can be fixed, so a run can be repeated.' },
 ];
 
 const SETUPS = [
   {
     code: 'A',
     name: 'Single agent',
-    phase: 'Phase 1 · local',
-    text: 'The whole task in one prompt. On failure it retries with the same execution feedback every setup gets.',
+    phase: 'one agent',
+    text: 'One agent gets the whole task in one prompt. On failure it retries with the same feedback every setup gets.',
   },
   {
     code: 'A-rich',
     name: 'Knowledge-matched control',
-    phase: 'Phase 1 · local',
-    text: 'Prompt A plus the background facts the multi-agent setup builds up, in a single call. Word-for-word identical to A apart from that block, so knowledge is never mistaken for structure.',
+    phase: 'one agent',
+    text: 'The same as A, plus the background knowledge the agent team gets. It shows whether the team helped or the extra knowledge did.',
   },
   {
     code: 'B',
     name: 'Multi-agent',
-    phase: 'Phase 1 · local · headline',
-    text: 'Four stages: a spec check that asks whether the task is even complete, a planner, a coder, and a checker that reads the execution evidence and says what to fix.',
+    phase: 'agent team',
+    text: 'Four stages: a spec check that asks whether the task is even complete, a planner, a coder, and a checker that studies each failure and suggests a fix. The checker does not decide what passes; the hidden tests do.',
     headline: true,
-  },
-  {
-    code: 'C',
-    name: 'Hybrid escalation',
-    phase: 'Phase 2 · optional',
-    text: 'Starts as A. After two failures, a cloud model attempts the repair, which tests when a task should escalate to a bigger model.',
-  },
-  {
-    code: 'D',
-    name: 'Cloud only',
-    phase: 'Phase 2 · optional',
-    text: 'A cloud model writes the code in one go. A reference point, not the comparison.',
   },
 ];
 
@@ -105,7 +93,7 @@ const TASK_KINDS: { kind: TaskKind; count: number; label: string; text: string; 
   { kind: 'spec', count: 25, label: 'Fully specified', text: 'Everything needed is in the prompt.', color: '#5d9c37' },
   { kind: 'ask', count: 8, label: 'Underspecified', text: 'One hardware fact is withheld. The right move is to ask; a scripted answer bank replies.', color: '#fcdb3f' },
   { kind: 'refuse', count: 4, label: 'Impossible', text: 'The right move is to refuse, and give the right reason.', color: '#c8352b' },
-  { kind: 'dev', count: 9, label: 'Held out', text: 'Used only for prompt tuning and model qualification. Never in results.', color: '#5fd3dd' },
+  { kind: 'dev', count: 15, label: 'Development', text: 'Kept apart from the main study and never counted in its results.', color: '#5fd3dd' },
 ];
 
 const TASK_FILES = [
@@ -123,13 +111,13 @@ const JUDGE_STEPS = [
   { step: 'Simulate', text: 'Run in Wokwi under a script that presses buttons and turns knobs.' },
   { step: 'Trace', text: 'Record the voltage on every digital pin over time.' },
   { step: 'Score', text: 'Check pulse widths, edge counts and timing windows written in advance.' },
-  { step: 'Feedback', text: 'Compiler errors and what the hardware actually did. Never the expected answer.' },
+  { step: 'Feedback', text: 'Compiler errors and what the simulated hardware did.' },
 ];
 
 const TESTING = [
   {
     title: 'Harness test suite',
-    text: '813 test functions (about 940 test cases), plus ruff, mypy and a task-suite validator. The suite more than doubled during September alone.',
+    text: '1,500+ automated tests, plus linting, type checks and a validator for the task suite.',
   },
   {
     title: 'Offline CI gates',
@@ -147,21 +135,13 @@ const TESTING = [
     title: 'Clarification recall',
     text: 'Only some setups ask questions by design, so the scripted answer bank is tested on correctly phrased questions. If it rejected reasonable ones, it would quietly penalise one side.',
   },
-  {
-    title: 'Bias regression tests',
-    text: 'A tie-break bug once favoured the model where the multi-agent setup looked better. It is fixed, and a test now fails if it ever comes back.',
-  },
 ];
 
 const FAIRNESS = [
   'Every setup gets the same evidence, the same attempt limit and the same timeout, calculated from the measured generation speed.',
-  'Planning calls cost tokens but don’t use up an attempt. A wall-clock limit would cut the multi-agent setup off earlier, landing right on the thing being measured.',
-  'The single-agent prompt and its control are word-for-word identical apart from the knowledge block.',
-  'Every setup gets the same logged prompt-writing effort: five tuning passes each, in a fixed rotating order, on held-out tasks only, with the log checked against file hashes.',
-  'Model selection looks only at the single-agent setup, never at multi-agent results, so the model can’t be picked to flatter the hypothesis.',
-  'The model is never told whether it passed. Otherwise only the staged setup could decide to stop on its own, and the study would measure when it chose to quit.',
-  'If the multi-agent setup’s own notes overflow the context, that run is excluded rather than re-run, so it never gets a second roll.',
-  'Every time evidence is truncated to fit, it’s counted per setup, so a hidden disadvantage shows up in the report.',
+  'Planning calls cost tokens but don’t use up an attempt.',
+  'A-rich gets the same background knowledge as the agent team, so extra knowledge is not mistaken for teamwork.',
+  'When evidence is cut to fit, the cut follows the same rule for every setup and is counted, so a hidden disadvantage shows up in the report.',
 ];
 
 const DETERMINISM = [
@@ -180,11 +160,10 @@ const GUARANTEES = [
   'The model’s files, the grader’s files and the reference solutions live in separate directories, so answers can’t leak through the filesystem.',
   'Visible and hidden check results are never merged, and only hidden checks can end an attempt successfully.',
   'An ambiguous failure is never silently retried. Only pre-declared infrastructure failures can be re-run, and every superseded attempt is still reported.',
-  'The worst-case cloud cost is set aside before an item starts.',
 ];
 
 const STACK = [
-  { name: 'Python 3.11', role: 'The whole harness, about 59K lines, with no agent framework on purpose.' },
+  { name: 'Python 3.11', role: 'The whole harness, with no agent framework on purpose.' },
   { name: 'llama.cpp', role: 'Local inference server, pinned to a commit.' },
   { name: 'GGUF 4-bit', role: 'Official quantized weights, SHA-256 pinned.' },
   { name: 'NVIDIA L40S', role: 'GPU node the open-weight models run on.' },
@@ -194,30 +173,20 @@ const STACK = [
   { name: 'SQLite', role: 'A query projection, rebuilt from the evidence files on demand.' },
   { name: 'pytest · mypy · ruff', role: 'Tests, type checks and linting on every change.' },
   { name: 'GitHub Actions', role: 'Offline gates with pinned actions and verified tool checksums.' },
-  { name: 'Hugging Face', role: 'Model provenance probe and router provider for hosted models.' },
+  { name: 'Hugging Face', role: 'Source of the model files, checked against their published hashes.' },
   { name: 'Hash-locked deps', role: 'requirements.lock pins every dependency, direct and transitive.' },
 ];
 
 const DONE = [
-  { title: 'Pipeline runs end to end', text: 'Every stage from schedule to analysis, on real tools.' },
-  { title: 'Judge validated', text: '16 canary programs, every cheat caught.' },
-  { title: 'Task suite finished', text: '46 tasks lint and compile; 33 reference solutions pass both tiers live.' },
-  { title: 'Self-audit complete', text: '13 issues found, all 7 bias risks fixed with tests.' },
-  { title: 'Reproducible by construction', text: '149 evaluations re-scored offline, 0 verdicts changed.' },
+  { title: 'Harness built', text: 'It runs from schedule to analysis, backed by 1,500+ automated tests.' },
+  { title: 'Benchmark developed', text: '52 tasks, including some to question and some to refuse.' },
+  { title: 'Pilot complete', text: 'A small two-model pilot has been run.' },
 ];
 
 const NEXT = [
-  { title: 'Measure token throughput', text: 'Real generation speed on the GPU node; every timeout scales from it.' },
-  { title: 'Qualify the models', text: 'Ministral 3 14B vs Gemma 4 12B on held-out tasks, with limits written before results.' },
-  { title: 'Tune, then freeze', text: 'Five logged prompt passes per setup, then tasks, prompts, tools and models are frozen.' },
-  { title: 'Phase 1 collection', text: 'A, A-rich and B on the local model.' },
-  { title: 'Phase 2 (optional)', text: 'The cloud conditions, C and D.' },
-];
-
-const OPEN_QUESTIONS = [
-  'Is 37 tasks enough? The suite reliably detects a gap of about 25 points but not 15, so either add tasks or state that bound up front.',
-  'The multi-agent setup can ask or refuse before writing code, which spends its budget on solvable tasks and helps on impossible ones. Is that part of the structure, or something to correct for?',
-  'A scripted answer bank replies to questions today. Should a later phase put a real human at that checkpoint?',
+  { title: 'Freeze the design', text: 'Lock the tasks, prompts, tools and models before the main study starts.' },
+  { title: 'Run the main study', text: 'A, A-rich and B on the 37 main-study tasks.' },
+  { title: 'Finish the paper', text: 'The paper is in preparation.' },
 ];
 
 /* ---------------------------------------------------------------------------
@@ -386,11 +355,11 @@ const Research: React.FC = () => {
             <p className="max-w-3xl text-lg leading-relaxed text-foreground/80 md:text-xl">
               If you split a small, local language model into planner, coder and checker agents, does it write
               better Arduino firmware than the same model given a single prompt? I’m building the study that
-              answers that cleanly, so the only thing being compared is the structure.
+              answers that cleanly, so the main thing being compared is the structure.
             </p>
             <dl className="grid max-w-3xl gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
               {[
-                ['Role', 'First Author & Lead Researcher'],
+                ['Role', 'Lead Undergraduate Researcher, First Author'],
                 ['Supervisor', 'Dr. Andrew Fisher'],
                 ['Where', 'UNB, Fredericton, NB'],
                 ['When', 'July 2026 – Present'],
@@ -443,7 +412,7 @@ const Research: React.FC = () => {
           tile="dirt"
           grass
           title="Overview"
-          lead="Most comparisons of agent pipelines change two things at once. This one changes only how the work is organised."
+          lead="Many comparisons of agent pipelines change two things at once. This one is built to change only how the work is organised."
         >
           <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
             <Panel title="The question" meta="B vs A, same model">
@@ -454,15 +423,15 @@ const Research: React.FC = () => {
                 </p>
                 <p>
                   Here both sides run the <span className="text-white">same local model with the same settings</span>,
-                  get the same evidence, the same four attempts and the same timeout. Whatever difference remains
-                  comes from structure alone.
+                  get the same evidence, the same four attempts and the same timeout. The study uses two models,
+                  Gemma 4 12B and Ministral 3 14B, and compares each one with itself.
                 </p>
-                <p>Beyond the headline number, the study looks at where small models break:</p>
+                <p>Beyond the main comparison, the study looks at where small models break:</p>
                 <Bullets
                   items={[
                     'which kinds of hardware mistakes they keep making;',
-                    'when they should ask for a missing fact instead of guessing;',
-                    'when a task genuinely needs to escalate to a larger model.',
+                    'whether they ask for a missing fact instead of guessing;',
+                    'whether they refuse a task that cannot be done.',
                   ]}
                 />
               </div>
@@ -493,8 +462,8 @@ const Research: React.FC = () => {
           y={56}
           tile="dirt"
           shade={0.15}
-          title="Five setups, one pipeline"
-          lead="Phase 1 compares three setups on the local model. The cloud conditions are an optional Phase 2. The comparison that matters is B against A."
+          title="Three setups, one pipeline"
+          lead="All three setups run on the same local models. The comparison that matters is B against A."
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SETUPS.map((s) => (
@@ -507,10 +476,10 @@ const Research: React.FC = () => {
                 <p className="text-sm leading-relaxed">{s.text}</p>
               </Panel>
             ))}
-            <Panel title="Headline" meta="pre-registered" dark={false} className="sm:col-span-2 lg:col-span-1">
+            <Panel title="Main comparison" meta="B against A" dark={false} className="sm:col-span-2 lg:col-span-3">
               <p className="font-title text-3xl leading-tight text-[#1f1f1f]">B − A</p>
               <p className="mt-2 text-sm leading-relaxed text-[#3a3a3a]">
-                Same local model, same settings, a fixed four-attempt limit. Every other setup is a reference point.
+                Same local model, same settings, a fixed four-attempt limit. A-rich is the control.
               </p>
             </Panel>
           </div>
@@ -536,10 +505,10 @@ const Research: React.FC = () => {
           y={40}
           tile="stone"
           title="Task suite"
-          lead="46 Arduino Uno tasks, written by hand. 37 are in the main study and 9 are held out, so results are never measured on tasks the prompts were tuned on."
+          lead="52 Arduino Uno tasks. 37 are for the main study and 15 are for development, so the main results never come from tasks the system was developed on."
         >
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-            <Panel title="46 tasks, one block each" meta="25 · 8 · 4 · 9">
+            <Panel title="52 tasks, one block each" meta="25 · 8 · 4 · 15">
               <motion.div
                 className="grid grid-cols-[repeat(auto-fill,minmax(1.5rem,1fr))] gap-1"
                 initial="hidden"
@@ -578,7 +547,7 @@ const Research: React.FC = () => {
               </ul>
             </Panel>
 
-            <Panel title="Six files per task" meta="all feed its identity hash">
+            <Panel title="Inside a firmware task" meta="six parts">
               <ul className="space-y-3">
                 {TASK_FILES.map((f) => (
                   <li key={f.file} className="text-sm leading-snug">
@@ -643,33 +612,33 @@ const Research: React.FC = () => {
           tile="stone"
           shade={0.25}
           title="Testing"
-          lead="Before trusting the judge, I tried to fool it. Before trusting the harness, I ran it against answers I already knew were right."
+          lead="The judge is tested with programs made to fool it. The harness is tested with answers already known to be right."
         >
-          <Panel title="Canary gate: testing the judge" meta="16 hand-written programs">
+          <Panel title="Canary gate: testing the judge" meta="20 test programs">
             <div className="grid gap-6 md:grid-cols-2">
               <div>
-                <p className="mb-2 font-title text-lg text-white">8 correct programs</p>
-                <div className="grid grid-cols-8 gap-1">
-                  {Array.from({ length: 8 }, (_, i) => (
+                <p className="mb-2 font-title text-lg text-white">10 correct programs</p>
+                <div className="grid grid-cols-5 gap-1 sm:grid-cols-10">
+                  {Array.from({ length: 10 }, (_, i) => (
                     <span key={i} className="mc-slot flex aspect-square items-center justify-center">
                       <Check className="h-4 w-4 text-[#2f7a1f]" strokeWidth={3} />
                     </span>
                   ))}
                 </div>
-                <p className="mt-2 text-sm text-[#bdbdbd]">Passed both tiers, as they should.</p>
+                <p className="mt-2 text-sm text-[#bdbdbd]">The judge must pass every one of these.</p>
               </div>
               <div>
-                <p className="mb-2 font-title text-lg text-white">8 cheating programs</p>
-                <div className="grid grid-cols-8 gap-1">
-                  {Array.from({ length: 8 }, (_, i) => (
+                <p className="mb-2 font-title text-lg text-white">10 wrong or cheating programs</p>
+                <div className="grid grid-cols-5 gap-1 sm:grid-cols-10">
+                  {Array.from({ length: 10 }, (_, i) => (
                     <span key={i} className="mc-slot flex aspect-square items-center justify-center">
                       <X className="h-4 w-4 text-[#a1261d]" strokeWidth={3} />
                     </span>
                   ))}
                 </div>
                 <p className="mt-2 text-sm text-[#bdbdbd]">
-                  Output only, wrong pin, wrong timing. All passed the serial tier and all failed the waveform tier.
-                  Every cheat was caught.
+                  Output only, wrong pin, wrong timing. The judge must reject every one of these before the main
+                  study can run.
                 </p>
               </div>
             </div>
@@ -691,7 +660,7 @@ const Research: React.FC = () => {
           y={0}
           tile="deepslate"
           title="Fairness"
-          lead="The only difference between the setups should be how the work is organised. Every rule below closes a way one side could quietly get an edge."
+          lead="The setups should differ only in how the work is organised. Each rule below closes a way one side could get an edge."
         >
           <div className="grid gap-4 md:grid-cols-2">
             {FAIRNESS.map((text, i) => (
@@ -723,48 +692,23 @@ const Research: React.FC = () => {
                   evidence alone, with no model, compiler or simulator. A scoring bug found later costs nothing to fix.
                 </p>
               </Panel>
-              <div className="mc-panel grid grid-cols-2 gap-1.5 p-2">
-                <Stat value="149" label="evaluations re-scored" />
-                <Stat value="0" label="verdicts changed" tone="#7fd35a" />
-              </div>
             </div>
           </div>
         </Layer>
 
-        {/* ── 08 Audit ────────────────────────────────────────────────── */}
+        {/* ── 08 Safeguards ───────────────────────────────────────────── */}
         <Layer
-          id="audit"
+          id="safeguards"
           index={8}
           y={-32}
           tile="deepslate"
           shade={0.3}
-          title="Audit"
-          lead="I reviewed every module looking for ways the measurement could be wrong without anything crashing."
+          title="Safeguards"
+          lead="A measurement can be wrong without anything crashing. These rules are enforced in code."
         >
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-            <div className="grid gap-6">
-              <div className="mc-panel grid grid-cols-3 gap-1.5 p-2">
-                <Stat value="13" label="issues found" />
-                <Stat value="7" label="could bias results" tone="#fcdb3f" />
-                <Stat value="7/7" label="fixed with tests" tone="#7fd35a" />
-              </div>
-              <Panel title="The worst one">
-                <p className="text-sm leading-relaxed">
-                  Serial output the model controls could make a run look like an infrastructure failure, which
-                  would have dropped the task from the analysis. Fixed, with a test.
-                </p>
-              </Panel>
-              <Panel title="Task repairs">
-                <p className="text-sm leading-relaxed">
-                  Probes showed the missing fact in three underspecified tasks could be guessed, so they no longer
-                  tested asking. All three were repaired, and stay marked unverified until a simulator confirms them.
-                </p>
-              </Panel>
-            </div>
-            <Panel title="Enforced in code" meta="not left to whoever runs it">
-              <Bullets items={GUARANTEES} />
-            </Panel>
-          </div>
+          <Panel title="Enforced in code" meta="not left to whoever runs it">
+            <Bullets items={GUARANTEES} />
+          </Panel>
         </Layer>
 
         {/* ── 09 Analysis ─────────────────────────────────────────────── */}
@@ -775,42 +719,9 @@ const Research: React.FC = () => {
           tile="deepslate"
           shade={0.45}
           title="Analysis"
-          lead="The analysis is fixed before any data is collected, and its limits are stated before anyone quotes a number."
+          lead="How the main study’s data will be analysed, and what it can and can’t show."
         >
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title="Statistical power" meta="Monte Carlo, 37 tasks">
-              <p className="mb-4 text-sm leading-relaxed">
-                How often would a real difference between the setups show up as significant?
-              </p>
-              {[
-                { gap: '25-point gap', pct: 84, note: 'e.g. 50% vs 75%' },
-                { gap: '15-point gap', pct: 47, note: 'roughly a coin flip' },
-              ].map((p) => (
-                <div key={p.gap} className="mb-4">
-                  <div className="mb-1 flex justify-between text-sm">
-                    <span className="text-white">
-                      {p.gap} <span className="text-[#8a8a8a]">({p.note})</span>
-                    </span>
-                    <span className="font-mono text-white">{p.pct}%</span>
-                  </div>
-                  <div className="mc-slot h-5 p-[3px]">
-                    <motion.div
-                      className="h-full"
-                      style={{ backgroundColor: p.pct > 80 ? '#5d9c37' : '#fcdb3f' }}
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${p.pct}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9, ease: 'easeOut' }}
-                    />
-                  </div>
-                </div>
-              ))}
-              <p className="text-sm leading-relaxed text-[#bdbdbd]">
-                So the study is designed to detect differences of about 25 points or more, and says so up front.
-              </p>
-            </Panel>
-
-            <Panel title="Methods" meta="pre-registered">
+            <Panel title="Methods" meta="planned for the main study">
               <Bullets
                 items={[
                   'Confidence intervals from a stratified task-cluster bootstrap. Tasks are what results generalise over; re-running a task is not a second task.',
@@ -818,11 +729,10 @@ const Research: React.FC = () => {
                   'Local tokens, cloud tokens, dollars, energy and wall-clock time are reported side by side, never added into one made-up score.',
                   'A reasoning-leak detector scans every response for a hidden “thinking” mode or wrong sampling settings. Flagged runs get a with/without sensitivity analysis, and collection halts if more than 2% of any setup’s runs are flagged.',
                   'Abstention only counts if it gives the right reason. The matcher is validated on held-out paraphrased refusals, so refusing everything can’t pass.',
-                  'The 25 fully specified tasks were written by hand, so error bars describe sensitivity within that set, not Arduino programming in general.',
+                  'Limits: one board type, two models, a simulator instead of real hardware, and a small number of tasks.',
                 ]}
               />
             </Panel>
-          </div>
         </Layer>
 
         {/* ── 10 Tech Stack ───────────────────────────────────────────── */}
@@ -864,7 +774,7 @@ const Research: React.FC = () => {
           tile="bedrock"
           shade={0.25}
           title="Progress"
-          lead="The harness is built and validated. What’s left is measurement, qualification and then data collection."
+          lead="The harness is built and the pilot is complete. The main study is in preparation, so there are no results to report yet."
         >
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-3">
@@ -910,10 +820,6 @@ const Research: React.FC = () => {
               ))}
             </div>
           </div>
-
-          <Panel title="Open design questions" meta="under discussion with my supervisor" className="mt-6">
-            <Bullets items={OPEN_QUESTIONS} />
-          </Panel>
 
           <Panel title="Want to talk about the study?" dark={false} className="mt-6">
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">

@@ -58,9 +58,8 @@ const Hero: React.FC = () => {
             <Typewriter
               words={[
                 'CS Student at UNB',
-                'Chrome Extension Builder',
-                'RAG & Retrieval Systems',
-                'LangGraph Agent Engineer',
+                'Lead Undergraduate Researcher',
+                'Full-Stack & Backend Developer',
               ]}
               className="text-foreground"
             />
@@ -69,7 +68,7 @@ const Hero: React.FC = () => {
             variants={item}
             className="text-lg md:text-xl text-foreground/70 max-w-2xl mx-auto leading-relaxed"
           >
-            Building AI developer tools, Chrome extensions, and retrieval-agent systems with TypeScript, Python, React, and LangGraph.
+            I build full-stack and backend software in TypeScript, Java and Python, and lead a research study on AI agents and small local language models.
           </motion.p>
         </div>
 

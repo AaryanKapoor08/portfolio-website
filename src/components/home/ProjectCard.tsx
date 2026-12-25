@@ -63,6 +63,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
               {project.name}
             </h3>
             <p className="text-xs text-[#3a3a3a]">{project.date}</p>
+            {project.context && <p className="text-xs font-medium text-[#1f1f1f]">{project.context}</p>}
           </div>
           <div className="flex shrink-0 gap-2">
             {project.githubUrl && (
@@ -100,6 +101,21 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 {highlight}
               </li>
             ))}
+            {project.planned?.map((feature) => (
+              <li key={feature.doneText} className="flex items-start gap-2 text-sm leading-relaxed text-[#bdbdbd]">
+                <span className="mt-0.5 text-accent">▸</span>
+                {feature.status === 'done' ? (
+                  feature.doneText
+                ) : (
+                  <span>
+                    <span className="mr-1.5 whitespace-nowrap bg-[#fcdb3f] px-1.5 py-0.5 text-xs font-medium text-[#1f1f1f]">
+                      In progress
+                    </span>
+                    {feature.inProgressText}
+                  </span>
+                )}
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -120,7 +136,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             rel="noopener noreferrer"
             className="mc-btn flex items-center justify-center px-3 py-2 text-sm font-medium"
           >
-            {project.demoUrl ? 'Live Demo' : 'View Code'}
+            {project.demoUrl?.includes('chromewebstore') ? 'Chrome Web Store' : project.demoUrl ? 'Live Demo' : 'View Code'}
           </a>
         )}
       </div>

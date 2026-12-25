@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 type Filter = 'All' | ProjectCategory;
 
-const FILTERS: Filter[] = ['All', 'Hackathons', 'AI Agents', 'RAG', 'Platforms', 'Dev Tools'];
+const FILTERS: Filter[] = ['All', 'Main Projects', 'Hackathons & Team'];
 
 const Projects: React.FC = () => {
   const [filter, setFilter] = useState<Filter>('All');
@@ -21,10 +21,10 @@ const Projects: React.FC = () => {
     <Section id="projects" className="mc-crafting">
       <div className="text-center space-y-4 mb-10">
         <h2 className="text-4xl md:text-5xl font-bold font-title text-black">
-          Featured Projects
+          Projects
         </h2>
         <p className="text-lg text-black/80 max-w-2xl mx-auto">
-          A curated view of AI tools, full-stack apps, hackathon builds, and developer experiments.
+          Full-stack, backend and AI projects, plus hackathon and team builds.
         </p>
       </div>
 

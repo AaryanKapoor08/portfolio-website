@@ -5,8 +5,8 @@ import { useNearViewport } from '@/lib/useNearViewport';
 const MidasScene = lazy(() => import('@/components/three/MidasScene'));
 
 const PARAGRAPHS = [
-  'I am a third-year Computer Science student at the University of New Brunswick building AI developer tools, agent infrastructure, and retrieval systems. As a student researcher, I am studying whether multi-step agent pipelines outperform single-prompt LLMs at embedded code generation.',
-  'My work spans TypeScript, Python, LangGraph, and RAG, from shipped open-source projects to ShoreCheck, which won Best Student Team at the Anthropic Halifax Hackathon, with evaluation work that holds model claims to measured evidence.',
+  'I am a third-year Computer Science student at the University of New Brunswick. I lead a research study on whether teams of AI agents help small, locally run language models write better code.',
+  'I build full-stack and backend software in TypeScript, Java and Python. My hackathon awards are Best Student Team at Anthropic Halifax, winner at Google Developer Groups, and 2nd place at SnapTrade.',
 ];
 
 // Word-by-word fade-in. Continuous stagger across both paragraphs reads as one

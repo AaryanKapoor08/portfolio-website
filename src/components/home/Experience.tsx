@@ -18,85 +18,52 @@ const listItem: Variants = {
 
 const experiences = [
   {
-    title: 'Undergraduate Researcher, First Author',
+    title: 'Lead Undergraduate Researcher, First Author',
     org: 'University of New Brunswick · Supervisor: Dr. Andrew Fisher',
     date: 'July 2026 - Present',
     link: { to: '/research', label: 'Read about the research' },
     location: 'Fredericton, NB',
     points: [
-      'Undergraduate research on whether a multi-step agent pipeline (planner, coder, checker) beats single-prompt generation when a small local LLM writes Arduino firmware, giving both sides the same compiler evidence and attempt limit so the study measures structure, not feedback.',
-      'Built the Python research harness that grades firmware by running it in a Wokwi simulator against hidden checks, so a program that prints "LED ON" without ever driving the pin fails.',
+      'Lead a controlled experiment testing whether splitting work across planner, coder and checker agents makes small local LLMs (Gemma 4 12B, Ministral 3 14B) write better Arduino firmware than a single agent with the same number of attempts.',
+      'Built a Python evaluation harness that compiles each program, runs it in a circuit simulator and grades the real pin signals against hidden tests, so a model cannot pass by only printing the right message. Backed by 1,500+ automated tests.',
+      'Developed a 52-task benchmark that also tests judgement: some tasks leave out a fact the model should ask for, and some are impossible and should be refused. Completed a two-model pilot; the main study and the paper are in preparation.',
     ],
   },
   {
-    title: 'Best Student Team Award',
-    org: 'Anthropic Halifax Hackathon',
-    date: 'September 2026',
-    location: 'Halifax, NS',
+    title: 'Freelance Web Developer',
+    org: 'Hastinapur Metals Pvt. Ltd.',
+    date: 'December 2026 - Present',
+    location: 'Remote',
     points: [
-      'Won Best Student Team for ShoreCheck, a beach water-quality dashboard combining official lab samples, a self-scoring rain-based prediction model, and Sentinel-2 satellite monitoring of 43 untested lakes.',
-    ],
-  },
-  {
-    title: 'Participant',
-    org: 'HackAtlantic 2026',
-    date: '2026',
-    points: [
-      'Built Keepline, a company-memory tool that turns Slack, email, and ticket history into versioned, cited facts, flags knowledge held by only one person, and writes handoff packs for departing employees.',
-    ],
-  },
-  {
-    title: 'Participant',
-    org: 'Dual-Use Technology Hackathon, UNB',
-    date: 'May 2026',
-    location: 'Fredericton, NB',
-    points: [
-      'Built Fluo in a 48-hour team sprint: a defence procurement workflow using n8n-style automation, vendor risk checks, and a blockchain audit ledger for tamper-evident procurement events.',
+      'Designed, built and deployed the company’s website as the only developer, using React 19, TypeScript, Vite and Tailwind CSS, hosted on Vercel.',
+      'Built a structured enquiry form with input validation.',
+      'Wrote the architecture plan for an AI agent that will turn each enquiry into a draft quote for the owner to approve. The agent is planned, not built.',
     ],
   },
   {
     title: 'Open Source Contributor',
-    org: 'GirlScript Summer of Code',
-    date: '2026',
+    org: 'GirlScript Summer of Code (2026) and CodeSocial (2025)',
+    date: '2025 - 2026',
     location: 'Remote',
-    points: [
-      'Active contributor in a large open-source mentorship program, resolving issues and landing merged pull requests across community-maintained repositories.',
-    ],
-  },
-  {
-    title: 'Participant',
-    org: 'Fredericton Ideation Boost Camp 2026',
-    date: 'January 2026',
-    location: 'Fredericton, NB',
-    points: [
-      'Participated in the 48-hour camp to design and pitch Auctus, an AI funding-discovery platform, and ship a working MVP.',
-    ],
-  },
-  {
-    title: 'Finalist',
-    org: 'Google Developer Groups Hackathon',
-    date: '2025',
-    points: [
-      'Reached the finals with MedBuddy, a voice-enabled medication assistant with speech input, spoken responses, and a live medication checklist, built with Next.js, Express, and the Groq API.',
-    ],
-  },
-  {
-    title: 'Open Source Contributor',
-    org: 'CodeSocial',
-    date: '2025',
-    location: 'Remote',
-    points: [
-      'Contributed to open-source projects through the CodeSocial program, fixing issues and getting pull requests merged.',
-    ],
+    points: ['Contributed to community-maintained repositories through two open-source programs.'],
   },
 ];
 
+const awards = [
+  { name: 'Best Student Team', issuer: 'Anthropic Halifax Hackathon', date: 'Sep 2026' },
+  { name: 'Winner', issuer: 'Google Developer Groups Hackathon', date: 'Sep 2025' },
+  { name: '2nd Place', issuer: 'SnapTrade Hackathon', date: 'Oct 2026' },
+];
+
 const certifications = [
-  { name: 'Best Student Team Award', issuer: 'Anthropic Halifax Hackathon', date: 'Sep 2026' },
-  { name: 'RAG Bootcamp', issuer: 'Udemy', date: 'May 2026' },
   { name: 'Oracle GenAI Certified', issuer: 'Oracle', date: 'Nov 2025' },
   { name: 'Oracle APEX Cloud Developer Certified Professional', issuer: 'Oracle', date: 'Nov 2025' },
-  { name: 'HackFest Hackathon Finalist', issuer: 'GDG Cloud New Delhi', date: 'Nov 2025' },
+  {
+    name: 'AI Engineer Agentic Track: The Complete Agent & MCP Course',
+    issuer: 'Ed Donner, Udemy',
+    date: '2026',
+  },
+  { name: 'RAG Bootcamp', issuer: 'Udemy', date: 'May 2026' },
 ];
 
 const Experience: React.FC = () => {
@@ -107,7 +74,7 @@ const Experience: React.FC = () => {
           Experience
         </h2>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Practical work, certifications, volunteering, and education behind the projects.
+          Work, education, awards, certifications and volunteering.
         </p>
       </div>
 
@@ -170,7 +137,7 @@ const Experience: React.FC = () => {
                 Bachelor of Science in Computer Science (3rd Year)
               </p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Relevant coursework: Java, C, SQL, Calculus I & II, Statistics, Data Analysis, Machine Language.
+                Relevant coursework: Data Structures & Algorithms, Computer Networks, Computer Architecture & Machine Language, Assembly Language, Python, Java, C, SQL, Statistics, Data Analysis.
               </p>
             </CardHeader>
           </Card>
@@ -178,30 +145,31 @@ const Experience: React.FC = () => {
         </motion.div>
 
         <div>
-          <h3 className="text-2xl font-bold text-foreground mb-6 font-title">
-            Awards & Certifications
-          </h3>
-          <div className="space-y-4">
-            {certifications.map((certification) => (
-              <Card key={certification.name} className="bg-card/80">
-                <CardContent className="p-5">
-                  <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="font-title font-normal text-foreground">
-                      {certification.name}
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {certification.issuer}
-                    </p>
-                  </div>
-                  <Badge className="shrink-0 whitespace-nowrap">{certification.date}</Badge>
-                </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {[
+            { heading: 'Awards', items: awards },
+            { heading: 'Certifications', items: certifications },
+          ].map(({ heading, items }) => (
+            <div key={heading} className="mb-10">
+              <h3 className="text-2xl font-bold text-foreground mb-6 font-title">{heading}</h3>
+              <div className="space-y-4">
+                {items.map((entry) => (
+                  <Card key={entry.name} className="bg-card/80">
+                    <CardContent className="p-5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="font-title font-normal text-foreground">{entry.name}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">{entry.issuer}</p>
+                        </div>
+                        <Badge className="shrink-0 whitespace-nowrap">{entry.date}</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          ))}
 
-          <h3 className="mt-10 text-2xl font-bold text-foreground mb-6 font-title">
+          <h3 className="text-2xl font-bold text-foreground mb-6 font-title">
             Volunteer
           </h3>
           <Card className="bg-card/80">
@@ -212,7 +180,7 @@ const Experience: React.FC = () => {
                     Atlantic AI Summit 2026
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Supported on-site logistics across keynotes, panels, and workshops for UNB's RIDSAI applied-AI gathering.
+                    Volunteer. Supported on-site logistics at the applied-AI summit hosted by UNB’s RIDSAI in Fredericton, NB.
                   </p>
                 </div>
                 <Badge className="shrink-0 whitespace-nowrap">Jun 2026</Badge>
