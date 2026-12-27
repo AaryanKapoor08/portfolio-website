@@ -1,18 +1,14 @@
-/**
- * Runs `task` once the page has loaded, `delay` ms have passed and the browser
- * is idle. Returns a cancel function.
- */
-export function whenIdle(task: () => void, delay = 0) {
+/** Runs `task` once the page has loaded and the browser is idle. Returns a cancel function. */
+export function whenIdle(task: () => void) {
   let cancelled = false;
   const run = () => {
     if (!cancelled) task();
   };
-  const whenQuiet = () => {
+  const schedule = () => {
     // Safari has no requestIdleCallback.
     if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 1500 });
     else globalThis.setTimeout(run, 200);
   };
-  const schedule = () => globalThis.setTimeout(whenQuiet, delay);
   if (document.readyState === 'complete') schedule();
   else window.addEventListener('load', schedule, { once: true });
   return () => {

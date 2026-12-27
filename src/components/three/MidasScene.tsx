@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import CompileFirst from './CompileFirst';
 import MidasLoadout from './MidasLoadout';
 
@@ -39,8 +39,6 @@ export default function MidasScene({ active, play = false, onShot, onReady }: Mi
         <spotLight position={[-4, 6, 3]} intensity={0.8} color="#ffe9a8" angle={0.7} penumbra={0.7} />
 
         <MidasLoadout targetSize={targetSize} play={play} onShot={onShot} onReady={onReady} />
-
-        <ContactShadows position={[0, -targetSize / 2 - 0.02, 0]} opacity={0.55} scale={targetSize * 3} blur={2.8} far={3} resolution={512} frames={1} />
 
         <Environment resolution={128} frames={1}>
           <Lightformer intensity={2.4} position={[0, 4, -3]} scale={[8, 6, 1]} color="#fff3d6" />

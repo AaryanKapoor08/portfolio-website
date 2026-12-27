@@ -1,6 +1,37 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+
+/**
+ * Starts downloading Midas's code and model in parallel as soon as the entry
+ * script has run, on the homepage only. The files are only downloaded here;
+ * they run after the first paint, when About mounts the scene.
+ */
+const preloadMidas = (): Plugin => ({
+  name: "preload-midas",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler(_html, { bundle }) {
+      const files = Object.keys(bundle ?? {});
+      const code = files.filter((f) => /(three-vendor|MidasScene|CompileFirst)-[^/]*\.js$/.test(f));
+      const model = files.filter((f) => /midas-[^/]*\.glb$/.test(f));
+      if (code.length < 2 || model.length !== 1) throw new Error("preload-midas: Midas files not found in the bundle");
+      const links = [
+        ...code.map((f) => ({ rel: "modulepreload", href: `/${f}`, crossOrigin: "anonymous" })),
+        ...model.map((f) => ({ rel: "preload", as: "fetch", href: `/${f}`, crossOrigin: "anonymous" })),
+      ];
+      return [
+        {
+          tag: "script",
+          attrs: { type: "module" },
+          children: `if(location.pathname==="/")for(const l of ${JSON.stringify(links)})document.head.append(Object.assign(document.createElement("link"),l,{fetchPriority:"low"}))`,
+          injectTo: "body",
+        },
+      ];
+    },
+  },
+});
 
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
@@ -11,7 +42,7 @@ export default defineConfig(() => ({
       overlay: false,
     },
   },
-  plugins: [react()],
+  plugins: [react(), preloadMidas()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

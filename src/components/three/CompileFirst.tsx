@@ -12,6 +12,8 @@ export default function CompileFirst({ onCompiled }: { onCompiled: () => void })
 
   useEffect(() => {
     let cancelled = false;
+    // The check makes the browser wait for each shader; only useful in development.
+    gl.debug.checkShaderErrors = import.meta.env.DEV;
     const done = () => {
       if (!cancelled) onCompiled();
     };

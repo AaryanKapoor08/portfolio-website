@@ -2,7 +2,6 @@ import { lazy, useEffect, useRef, useState } from 'react';
 import Section from '@/components/ui/Section';
 import SceneBoundary from '@/components/three/SceneBoundary';
 import { useInViewport } from '@/lib/useInViewport';
-import { whenIdle } from '@/lib/whenIdle';
 import midasPoster from '@/assets/midas-poster.webp';
 
 const MidasScene = lazy(() => import('@/components/three/MidasScene'));
@@ -38,10 +37,19 @@ export default function About() {
   const [ready, setReady] = useState(false);
   const active = useInViewport(caseRef, '100px');
 
-  // Load Midas as soon as the page is idle, long before anyone scrolls here.
+  // Load Midas right after the first paint, long before anyone scrolls here.
   // He draws one frame (which uploads his textures and compiles his shaders)
   // and then stays paused, so he is ready to move the moment he is reached.
-  useEffect(() => whenIdle(() => setMounted(true), 700), []);
+  useEffect(() => {
+    let timer: number;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setMounted(true), 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   // Fire the shoot once, as soon as he is on screen.
   // Deliberately NOT gated on prefers-reduced-motion: Windows reports
@@ -85,6 +93,8 @@ export default function About() {
         </h2>
         <div ref={caseRef} className="touch-scroll-y group relative aspect-[4/5.6] cursor-grab active:cursor-grabbing md:col-start-2 md:row-span-2 md:row-start-1">
           <div className="absolute inset-0">
+            {/* Soft shadow under his feet. */}
+            <div className="absolute left-[12%] top-[82%] h-[13%] w-[76%] bg-[radial-gradient(closest-side,rgb(0_0_0/0.18),transparent)]" />
             {/* A still of the first frame, shown until the 3D scene takes over. */}
             {!ready && <img src={midasPoster} alt="" className="absolute inset-0 h-full w-full" />}
             {(mounted || active) && (

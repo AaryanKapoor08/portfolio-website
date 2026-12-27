@@ -17,7 +17,7 @@ const ScrollOnRouteChange = () => {
 };
 
 const App = () => (
-  <NextThemesProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+  <NextThemesProvider attribute="class" defaultTheme="light" enableSystem>
     <BrowserRouter>
       <ScrollOnRouteChange />
       <Suspense fallback={null}>

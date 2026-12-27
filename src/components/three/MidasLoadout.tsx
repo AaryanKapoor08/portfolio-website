@@ -8,10 +8,10 @@ useGLTF.preload(midasUrl, false);
 
 // Shoot timeline (seconds from trigger). The arm blends additively on top of
 // the idle, fires at SHOOT_AT, then lowers back to idle.
-const RAISE_END = 0.4;
-const SHOOT_AT = 0.45;
-const LOWER_START = 0.9;
-const LOWER_END = 1.5;
+const RAISE_END = 0.3;
+const SHOOT_AT = 0.33;
+const LOWER_START = 0.8;
+const LOWER_END = 1.4;
 
 // Aim-pose euler offsets (radians) added to the left arm bones — this is the
 // visual tuning knob, bone local axes aren't predictable from the rig. Tune
